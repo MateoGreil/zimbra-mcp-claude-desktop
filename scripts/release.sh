@@ -6,9 +6,9 @@ notes=${1:?Usage: scripts/release.sh NOTES_FILE}
 [[ -s "$notes" ]] || { echo "Release notes are empty: $notes" >&2; exit 1; }
 notes=$(cd "$(dirname "$notes")" && pwd)/$(basename "$notes")
 
-forgejo_repo=mat/imap-mcp-claude-desktop
+forgejo_repo=mat/zimbra-mcp-claude-desktop
 forgejo_url=https://git.greil.fr/$forgejo_repo
-github_repo=MateoGreil/imap-mcp-claude-desktop
+github_repo=MateoGreil/zimbra-mcp-claude-desktop
 asset=zimbra-mail.mcpb
 version=$(node -p "require('./package.json').version")
 tag=v$version

@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-containers=(imap-mcp-dovecot imap-mcp-dovecot-limited imap-mcp-greenmail)
+containers=(zimbra-mcp-dovecot zimbra-mcp-dovecot-limited zimbra-mcp-greenmail zimbra-mcp-radicale zimbra-mcp-files)
 cleanup() {
   docker rm -f "${containers[@]}" >/dev/null 2>&1 || true
   rm -rf test/tls
@@ -24,14 +24,20 @@ start_dovecot() {
   docker cp -q "test/$2" "$1:/etc/dovecot/dovecot.conf"
   docker start "$1" >/dev/null
 }
-start_dovecot imap-mcp-dovecot dovecot.conf 10993
-start_dovecot imap-mcp-dovecot-limited dovecot-limited.conf 11993
+start_dovecot zimbra-mcp-dovecot dovecot.conf 10993
+start_dovecot zimbra-mcp-dovecot-limited dovecot-limited.conf 11993
 
-docker create --name imap-mcp-greenmail -p 127.0.0.1:13465:3465 \
+docker create --name zimbra-mcp-greenmail -p 127.0.0.1:13465:3465 \
   -e GREENMAIL_OPTS='-Dgreenmail.setup.test.all -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled -Dgreenmail.tls.keystore.file=/certs/greenmail.p12 -Dgreenmail.tls.keystore.password=changeit -Dgreenmail.tls.key.password=changeit' \
   greenmail/standalone:2.1.3 >/dev/null
-docker cp -q test/tls imap-mcp-greenmail:/certs
-docker start imap-mcp-greenmail >/dev/null
+docker cp -q test/tls zimbra-mcp-greenmail:/certs
+docker start zimbra-mcp-greenmail >/dev/null
+
+docker create --name zimbra-mcp-radicale -p 127.0.0.1:15232:5232 ghcr.io/kozea/radicale:latest --config /tmp/radicale.conf >/dev/null
+docker cp -q test/radicale.conf zimbra-mcp-radicale:/tmp/radicale.conf
+docker start zimbra-mcp-radicale >/dev/null
+docker run -d --name zimbra-mcp-files -p 127.0.0.1:18082:8080 rclone/rclone:latest \
+  serve webdav /tmp --addr :8080 --baseurl '/dav/test@example.test/Briefcase' >/dev/null
 
 for port in 10993 11993 13465; do
   for attempt in $(seq 1 60); do
@@ -42,5 +48,9 @@ for port in 10993 11993 13465; do
   done
 done
 
+for port in 15232 18082; do
+  curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-all-errors "http://127.0.0.1:$port/"
+done
+
 npm run pack
-node --test
+node --test test/*.test.js

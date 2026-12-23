@@ -1,5 +1,5 @@
 {
-  "name": "imap-mcp-claude-desktop",
+  "name": "zimbra-mcp-claude-desktop",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -13,17 +13,19 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "htmlparser2": "12.0.0",
+    "ical.js": "2.2.1",
     "imapflow": "2.15.1",
     "nodemailer": "11.1.0",
+    "timezones-ical-library": "3.2.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
     "esbuild": "0.28.2"
   },
-  "description": "IMAP mail MCP server packaged as a one-click Claude Desktop extension",
+  "description": "Zimbra emails, calendars, tasks, contacts and notes for Claude, as a one-click Claude Desktop extension",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MateoGreil/imap-mcp-claude-desktop.git"
+    "url": "git+https://github.com/MateoGreil/zimbra-mcp-claude-desktop.git"
   }
 }

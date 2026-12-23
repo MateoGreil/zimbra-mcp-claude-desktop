@@ -1,8 +1,8 @@
-# Install "Zimbra Mail" in Claude
+# Install "Zimbra" in Claude
 
 You need the Claude app installed on your Mac, open and signed in.
 
-1. Download [`zimbra-mail.mcpb`](https://github.com/MateoGreil/imap-mcp-claude-desktop/releases/latest/download/zimbra-mail.mcpb).
+1. Download [`zimbra-mail.mcpb`](https://github.com/MateoGreil/zimbra-mcp-claude-desktop/releases/latest/download/zimbra-mail.mcpb).
 2. Double-click it. Claude opens and shows the extension.
    If nothing happens, open **Settings → Extensions** in Claude (or **Settings → Desktop app → Extensions → Manage**) and drag the file there.
 3. Click **Install**, then confirm. Claude may warn that the extension does not come from its directory. Continue only if you downloaded the file from the link above.
@@ -10,22 +10,29 @@ You need the Claude app installed on your Mac, open and signed in.
    - **Email address**: the full address;
    - **Mailbox password**: the one you use for the webmail. Never type it in a conversation.
 
-   Leave the rest unchanged for an OVHcloud Zimbra mailbox in Europe. Otherwise, enter the IMAP server given by your provider.
-5. Check that the extension is enabled, open a new conversation and write: **"Test the connection to my mailbox"**.
+   Leave the rest unchanged for an OVHcloud Zimbra account in Europe. Otherwise, enter the servers given by your provider.
+5. Check that the extension is enabled, open a new conversation and write: **"Test the connection to my Zimbra account"**. Claude reports on emails, calendars, contacts and notes separately.
+
+## Update
+
+Download the new file and install it the same way. There are no automatic updates. Keep your password at hand in case Claude asks for it again. If two Zimbra extensions show up in the list, remove the older one.
 
 ## Examples
 
 - "Show me this week's unread emails"
-- "Create an Invoices folder and suggest which emails belong there"
-- "Move newsletters older than a month to the trash, but show me the list first"
+- "What do I have on Thursday?"
+- "Add lunch with Paul on Friday at 12:30, with a reminder 30 minutes before"
+- "Add a task to call the accountant before the 15th"
+- "What is Marie Martin's phone number?"
+- "Save this summary in my notes"
 - "Prepare a reply to this email": it lands in your drafts, and you send it from your mail app.
 
 ## Good to know
 
-- To stay in control, choose **Allow once** rather than "Always allow" when Claude asks to move or trash emails.
-- A trashed email can be recovered until the trash is emptied.
-- Changes show up in your mail app at its next sync.
-- The emails Claude reads are sent to Anthropic, like the rest of the conversation.
-- The extension does not handle calendars, contacts or automatic filters.
-- To update, download the new file and install it the same way. There are no automatic updates.
-- To remove it, uninstall it from **Settings → Extensions**.
+- To stay in control, choose **Allow once** rather than "Always allow" when Claude asks to change, move or trash something.
+- Deleted items go to the Zimbra trash and can be recovered from the webmail until it is emptied.
+- By default, Claude cannot invite people or change a meeting that has other attendees, because Zimbra would email them. **Allow sending emails and invitations** in the extension settings lifts this limit.
+- Notes are stored in your Zimbra Briefcase, in the **Notes** folder. Apple Notes, Outlook notes and OneNote are not reachable.
+- Changes show up in your other apps at their next sync.
+- What Claude reads is sent to Anthropic, like the rest of the conversation.
+- To remove the extension, uninstall it from **Settings → Extensions**.

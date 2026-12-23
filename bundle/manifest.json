@@ -1,14 +1,14 @@
 {
   "manifest_version": "0.3",
   "name": "zimbra-mail",
-  "display_name": "Zimbra Mail",
+  "display_name": "Zimbra",
   "version": "1.0.0",
-  "description": "Read, search, sort and trash the emails of a Zimbra mailbox from Claude.",
-  "long_description": "Connects Claude directly to your Zimbra mailbox over IMAP. Changes show up in Outlook or any other mail app at its next sync.\n\nBy default, Claude can neither send emails nor delete them permanently: deleted messages go to the trash.\n\nThe emails Claude reads are sent to Anthropic as part of the conversation.",
+  "description": "Emails, calendars, tasks, contacts and notes of a Zimbra account in Claude.",
+  "long_description": "Connects Claude directly to your Zimbra account: emails, calendars, tasks, contacts and notes. Changes show up in your other apps at their next sync.\n\nBy default, Claude can neither send emails or invitations, nor delete emails permanently: deleted items go to the trash.\n\nNotes are text files in the Notes folder of your Zimbra Briefcase. Zimbra has no other notes, and Apple Notes or OneNote are not reachable.\n\nWhat Claude reads is sent to Anthropic as part of the conversation.",
   "author": { "name": "Mateo Greil" },
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/MateoGreil/imap-mcp-claude-desktop.git" },
-  "support": "https://github.com/MateoGreil/imap-mcp-claude-desktop/issues",
+  "repository": { "type": "git", "url": "https://github.com/MateoGreil/zimbra-mcp-claude-desktop.git" },
+  "support": "https://github.com/MateoGreil/zimbra-mcp-claude-desktop/issues",
   "server": {
     "type": "node",
     "entry_point": "server/index.cjs",
@@ -20,6 +20,7 @@
         "MAIL_PASSWORD": "${user_config.password}",
         "IMAP_HOST": "${user_config.imap_host}",
         "SMTP_HOST": "${user_config.smtp_host}",
+        "DAV_HOST": "${user_config.dav_host}",
         "ALLOW_PERMANENT_DELETE": "${user_config.allow_permanent_delete}",
         "ALLOW_SEND": "${user_config.allow_send}"
       }
@@ -35,7 +36,21 @@
     { "name": "trash_emails", "description": "Move to trash" },
     { "name": "create_folder", "description": "Create a folder" },
     { "name": "rename_folder", "description": "Rename a folder" },
-    { "name": "create_draft", "description": "Prepare a draft" }
+    { "name": "create_draft", "description": "Prepare a draft" },
+    { "name": "list_calendars", "description": "List calendars and task lists" },
+    { "name": "list_events", "description": "List events" },
+    { "name": "create_event", "description": "Create an event" },
+    { "name": "update_event", "description": "Change an event" },
+    { "name": "list_tasks", "description": "List tasks" },
+    { "name": "create_task", "description": "Create a task" },
+    { "name": "update_task", "description": "Change or complete a task" },
+    { "name": "search_contacts", "description": "Search contacts" },
+    { "name": "create_contact", "description": "Create a contact" },
+    { "name": "update_contact", "description": "Change a contact" },
+    { "name": "list_notes", "description": "List notes" },
+    { "name": "read_note", "description": "Read a note" },
+    { "name": "save_note", "description": "Save a note" },
+    { "name": "trash_item", "description": "Move an event, task, contact or note to trash" }
   ],
   "tools_generated": true,
   "compatibility": { "platforms": ["darwin"], "runtimes": { "node": ">=20.0.0" } },
@@ -44,7 +59,8 @@
     "password": { "type": "string", "title": "Mailbox password", "description": "The one used for the Zimbra webmail.", "sensitive": true, "required": true },
     "imap_host": { "type": "string", "title": "Incoming server (IMAP)", "description": "Leave unchanged for an OVHcloud Zimbra mailbox in Europe.", "default": "imap.mail.ovh.net", "required": true },
     "smtp_host": { "type": "string", "title": "Outgoing server (SMTP)", "description": "Only used if sending is allowed below.", "default": "smtp.mail.ovh.net", "required": false },
-    "allow_permanent_delete": { "type": "boolean", "title": "Allow permanent deletion", "description": "Lets Claude permanently delete messages already in the trash. Irreversible.", "default": false, "required": false },
-    "allow_send": { "type": "boolean", "title": "Allow sending emails", "description": "Otherwise, Claude prepares drafts for you to send from your mail app.", "default": false, "required": false }
+    "dav_host": { "type": "string", "title": "Calendar, contacts and notes server", "description": "Leave unchanged for an OVHcloud Zimbra account in Europe. Otherwise, the address of your Zimbra webmail.", "default": "zimbra1.mail.ovh.net", "required": false },
+    "allow_permanent_delete": { "type": "boolean", "title": "Allow permanent deletion", "description": "Lets Claude permanently delete emails already in the trash. Irreversible.", "default": false, "required": false },
+    "allow_send": { "type": "boolean", "title": "Allow sending emails and invitations", "description": "Otherwise, Claude prepares drafts for you to send, and cannot invite people or change meetings that have attendees.", "default": false, "required": false }
   }
 }

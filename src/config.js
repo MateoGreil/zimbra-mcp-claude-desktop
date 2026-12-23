@@ -12,6 +12,7 @@ export function loadConfig(env) {
     imapPort: Number(text(env.IMAP_PORT, '993')),
     smtpHost: text(env.SMTP_HOST, 'smtp.mail.ovh.net'),
     smtpPort: Number(text(env.SMTP_PORT, '465')),
+    davHost: text(env.DAV_HOST, 'zimbra1.mail.ovh.net').replace(/^https?:\/\//i, '').replace(/\/.*$/, ''),
     allowSend: enabled(env.ALLOW_SEND),
     allowPermanentDelete: enabled(env.ALLOW_PERMANENT_DELETE),
   }

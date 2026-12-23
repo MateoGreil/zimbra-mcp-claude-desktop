@@ -1,9 +1,8 @@
 import { ImapFlow } from 'imapflow'
 import nodemailer from 'nodemailer'
 import MailComposer from 'nodemailer/lib/mail-composer'
+import { UserError } from './errors.js'
 import { htmlToText } from './html.js'
-
-export class UserError extends Error {}
 
 const IDLE_CLOSE_MS = 60_000
 const MAX_PART_BYTES = 2_000_000
