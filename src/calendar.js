@@ -184,9 +184,30 @@ export class Calendar {
       alarm.addPropertyWithValue('trigger', ICAL.Duration.fromSeconds(-60 * reminder))
       component.addSubcomponent(alarm)
     }
-    if (attendees.length) {
-      component.addPropertyWithValue('organizer', `mailto:${this.#email}`)
-      for (const email of attendees) {
+    const { invited } = this.#changeAttendees([component], attendees, [])
+    const id = `${list.id}/${uid}.ics`
+    await this.#dav.create(id, CONTENT_TYPE, file.toString())
+    return { id, calendar: list.name, title, start, end, repeat, invited }
+  }
+
+  #changeAttendees(list, added, removed) {
+    const toAdd = [...new Set(added.map((email) => email.toLowerCase()))].filter((email) => email !== this.#email)
+    const toRemove = new Set(removed.map((email) => email.toLowerCase()))
+    const both = toAdd.find((email) => toRemove.has(email))
+    if (both) throw new UserError(`${both} cannot be both added and removed.`)
+    const current = new Set(list.flatMap((component) => component.getAllProperties('attendee')).map(address))
+    const missing = [...toRemove].filter((email) => !current.has(email))
+    if (missing.length) throw new UserError(`Not invited to this event: ${missing.join(', ')}. Nothing was changed.`)
+
+    for (const component of list) {
+      const attendees = component.getAllProperties('attendee')
+      for (const property of attendees) {
+        if (toRemove.has(address(property))) component.removeProperty(property)
+      }
+      const present = new Set(attendees.map(address))
+      const newcomers = toAdd.filter((email) => !present.has(email))
+      if (newcomers.length && !component.hasProperty('organizer')) component.addPropertyWithValue('organizer', `mailto:${this.#email}`)
+      for (const email of newcomers) {
         const property = new ICAL.Property('attendee', component)
         property.setValue(`mailto:${email}`)
         property.setParameter('partstat', 'NEEDS-ACTION')
@@ -195,9 +216,7 @@ export class Calendar {
         component.addProperty(property)
       }
     }
-    const id = `${list.id}/${uid}.ics`
-    await this.#dav.create(id, CONTENT_TYPE, file.toString())
-    return { id, calendar: list.name, title, start, end, repeat, invited: attendees }
+    return { invited: toAdd.filter((email) => !current.has(email)), uninvited: [...toRemove] }
   }
 
   async #open(id, name) {
@@ -212,11 +231,11 @@ export class Calendar {
   #requireQuietChange(list) {
     const others = list.flatMap((component) => component.getAllProperties('attendee')).map(address).filter((email) => email !== this.#email)
     if (others.length && !this.#allowSend) {
-      throw new UserError('This is a meeting with other people: Zimbra would email them about the change. Nothing was changed. Make the change in your calendar app, or turn on "Allow sending" in the extension settings.')
+      throw new UserError('This is a meeting with other people: Zimbra would email them about the change. Nothing was changed. Make the change in your calendar app, or turn on "Allow sending emails and invitations" in the extension settings.')
     }
   }
 
-  async updateEvent({ id, title, start, end, location, description }) {
+  async updateEvent({ id, title, start, end, location, description, add_attendees: added = [], remove_attendees: removed = [] }) {
     const { file, list, main, etag } = await this.#open(id, 'vevent')
     const organizer = main.getFirstProperty('organizer')
     if (organizer && address(organizer) !== this.#email) throw new UserError('This meeting was organized by someone else, so only they can change it. Nothing was changed.')
@@ -238,10 +257,11 @@ export class Calendar {
     setText(main, 'summary', title)
     setText(main, 'location', location)
     setText(main, 'description', description)
-    touch(main)
+    const { invited, uninvited } = this.#changeAttendees(list, added, removed)
+    for (const component of added.length || removed.length ? list : [main]) touch(component)
     await this.#dav.replace(id, CONTENT_TYPE, file.toString(), etag)
     const event = new ICAL.Event(main)
-    return { id, title: event.summary, ...describeTimes(event.startDate, event.endDate), whole_series: isSeries(main) || undefined }
+    return { id, title: event.summary, ...describeTimes(event.startDate, event.endDate), whole_series: isSeries(main) || undefined, invited, uninvited }
   }
 
   async tasks({ list: id, include_completed: includeCompleted, limit }) {

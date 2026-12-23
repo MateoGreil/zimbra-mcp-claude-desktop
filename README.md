@@ -11,7 +11,7 @@ Personal project, provided without warranty, not affiliated with Anthropic, Zimb
 | | By default | Not supported |
 |---|---|---|
 | **Emails** | Search, read, mark, move, trash, create folders, prepare drafts | Attachment contents, server-side filters |
-| **Calendars** | List, create, change and trash events, including repeating ones | Changing the time of a repeating event, or a single occurrence |
+| **Calendars** | List, create, change and trash events, including repeating ones. Invite and uninvite people, once allowed | Changing the time of a repeating event, or a single occurrence |
 | **Tasks** | List, create, change, complete, trash | |
 | **Contacts** | Search, create, change, trash | |
 | **Notes** | List, read, save, trash text notes | Apple Notes, Outlook notes, OneNote |

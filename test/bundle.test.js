@@ -268,6 +268,33 @@ test('never triggers emails to attendees unless sending is allowed', async () =>
   assert.equal((await call(allowed, 'update_event', { id: 'Calendar/mine.ics', title: 'Changed' })).title, 'Changed')
 })
 
+test('invites and uninvites people on existing events', async () => {
+  const client = await start({ ALLOW_SEND: 'true' })
+  const guests = (body) => [...body.replace(/\r\n /g, '').matchAll(/^ATTENDEE.*mailto:(.*)$/gm)].map((match) => match[1].trim())
+  const { id } = await call(client, 'create_event', { title: 'Lunch', start: '2027-06-10T12:30', reminder_minutes: 10 })
+  assert.ok(!dav.writes.at(-1).body.includes('ORGANIZER'))
+  const added = await call(client, 'update_event', { id, add_attendees: ['Bob@example.test', 'zoe@example.test', user] })
+  assert.deepEqual([added.invited, added.uninvited], [['bob@example.test', 'zoe@example.test'], []])
+  assert.match(dav.writes.at(-1).body, /ORGANIZER:mailto:test@example\.test/)
+  assert.deepEqual(guests(dav.writes.at(-1).body), ['bob@example.test', 'zoe@example.test'])
+  assert.deepEqual((await call(client, 'update_event', { id, add_attendees: ['bob@example.test'] })).invited, [])
+  assert.deepEqual((await call(client, 'update_event', { id, remove_attendees: ['BOB@example.test'] })).uninvited, ['bob@example.test'])
+  const [event] = (await call(client, 'list_events', { from: '2027-06-10', to: '2027-06-10' })).events
+  assert.deepEqual(event.attendees, [{ email: 'zoe@example.test', answer: 'needs-action' }])
+  const before = dav.writes.length
+  assert.match((await call(client, 'update_event', { id, remove_attendees: ['nobody@example.test'] })).error, /Not invited/)
+  assert.match((await call(client, 'update_event', { id: 'Calendar/theirs.ics', add_attendees: ['zoe@example.test'] })).error, /organized by someone else/)
+  assert.equal(dav.writes.length, before)
+  await call(client, 'update_event', { id: 'Calendar/series.ics', add_attendees: ['bob@example.test'] })
+  assert.deepEqual(guests(dav.writes.at(-1).body), ['bob@example.test', 'bob@example.test'])
+  assert.equal(dav.writes.at(-1).body.match(/^SEQUENCE:1/gm).length, 2)
+  const quiet = await start()
+  await call(quiet, 'update_event', { id: 'Calendar/ignored.ics', add_attendees: ['bob@example.test'] })
+  assert.equal(dav.writes.at(-1).url.includes('ignored'), false)
+  const tools = (await quiet.listTools()).tools
+  assert.ok(!JSON.stringify(tools.filter(({ name }) => name.endsWith('_event')).map(({ inputSchema }) => inputSchema)).includes('attendees'))
+})
+
 test('manages tasks', async () => {
   const client = await start()
   const { id } = await call(client, 'create_task', { title: 'Call the bank', due: '2027-01-15', priority: 'high' })
