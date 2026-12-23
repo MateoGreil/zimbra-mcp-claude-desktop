@@ -1,0 +1,29 @@
+{
+  "name": "imap-mcp-claude-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "pack": "npm run build && mcpb validate bundle/manifest.json && mcpb pack bundle zimbra-mail.mcpb",
+    "test": "scripts/test.sh",
+    "version": "node scripts/sync-manifest-version.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "htmlparser2": "12.0.0",
+    "imapflow": "2.15.1",
+    "nodemailer": "11.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
+    "esbuild": "0.28.2"
+  },
+  "description": "IMAP mail MCP server packaged as a one-click Claude Desktop extension",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MateoGreil/imap-mcp-claude-desktop.git"
+  }
+}

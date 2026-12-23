@@ -1,0 +1,50 @@
+{
+  "manifest_version": "0.3",
+  "name": "zimbra-mail",
+  "display_name": "Zimbra Mail",
+  "version": "1.0.0",
+  "description": "Read, search, sort and trash the emails of a Zimbra mailbox from Claude.",
+  "long_description": "Connects Claude directly to your Zimbra mailbox over IMAP. Changes show up in Outlook or any other mail app at its next sync.\n\nBy default, Claude can neither send emails nor delete them permanently: deleted messages go to the trash.\n\nThe emails Claude reads are sent to Anthropic as part of the conversation.",
+  "author": { "name": "Mateo Greil" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/MateoGreil/imap-mcp-claude-desktop.git" },
+  "support": "https://github.com/MateoGreil/imap-mcp-claude-desktop/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.cjs"],
+      "env": {
+        "MAIL_EMAIL": "${user_config.email}",
+        "MAIL_PASSWORD": "${user_config.password}",
+        "IMAP_HOST": "${user_config.imap_host}",
+        "SMTP_HOST": "${user_config.smtp_host}",
+        "ALLOW_PERMANENT_DELETE": "${user_config.allow_permanent_delete}",
+        "ALLOW_SEND": "${user_config.allow_send}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "check_connection", "description": "Test the connection" },
+    { "name": "list_folders", "description": "List folders" },
+    { "name": "search_emails", "description": "Search emails" },
+    { "name": "read_email", "description": "Read an email" },
+    { "name": "mark_emails", "description": "Mark as read, unread or flagged" },
+    { "name": "move_emails", "description": "Move or archive emails" },
+    { "name": "trash_emails", "description": "Move to trash" },
+    { "name": "create_folder", "description": "Create a folder" },
+    { "name": "rename_folder", "description": "Rename a folder" },
+    { "name": "create_draft", "description": "Prepare a draft" }
+  ],
+  "tools_generated": true,
+  "compatibility": { "platforms": ["darwin"], "runtimes": { "node": ">=20.0.0" } },
+  "user_config": {
+    "email": { "type": "string", "title": "Email address", "description": "The full address, for example name@example.com", "required": true },
+    "password": { "type": "string", "title": "Mailbox password", "description": "The one used for the Zimbra webmail.", "sensitive": true, "required": true },
+    "imap_host": { "type": "string", "title": "Incoming server (IMAP)", "description": "Leave unchanged for an OVHcloud Zimbra mailbox in Europe.", "default": "imap.mail.ovh.net", "required": true },
+    "smtp_host": { "type": "string", "title": "Outgoing server (SMTP)", "description": "Only used if sending is allowed below.", "default": "smtp.mail.ovh.net", "required": false },
+    "allow_permanent_delete": { "type": "boolean", "title": "Allow permanent deletion", "description": "Lets Claude permanently delete messages already in the trash. Irreversible.", "default": false, "required": false },
+    "allow_send": { "type": "boolean", "title": "Allow sending emails", "description": "Otherwise, Claude prepares drafts for you to send from your mail app.", "default": false, "required": false }
+  }
+}

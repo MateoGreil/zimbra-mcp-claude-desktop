@@ -1,0 +1,8 @@
+node_modules/
+bundle/server/
+bundle/LICENSE
+test/tls/
+*.mcpb
+.env*
+.DS_Store
+.worktrees/
