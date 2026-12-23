@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "zimbra-mail",
   "display_name": "Zimbra",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Emails, calendars, tasks, contacts and notes of a Zimbra account in Claude.",
   "long_description": "Connects Claude directly to your Zimbra account: emails, calendars, tasks, contacts and notes. Changes show up in your other apps at their next sync.\n\nBy default, Claude can neither send emails or invitations, nor delete emails permanently: deleted items go to the trash.\n\nNotes are text files in the Notes folder of your Zimbra Briefcase. Zimbra has no other notes, and Apple Notes or OneNote are not reachable.\n\nWhat Claude reads is sent to Anthropic as part of the conversation.",
   "author": { "name": "Mateo Greil" },
