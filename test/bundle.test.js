@@ -24,7 +24,7 @@ async function start(env = {}) {
   await client.connect(new StdioClientTransport({
     command: process.execPath,
     args: [join(dir, 'server/index.cjs')],
-    env: { NODE_EXTRA_CA_CERTS: cert, TZ: 'Europe/Paris', DAV_HOST: dav.host, MAIL_EMAIL: user, MAIL_PASSWORD: password, IMAP_HOST: 'localhost', IMAP_PORT: '10993', SMTP_HOST: '127.0.0.1', SMTP_PORT: '13465', ALLOW_SEND: 'false', ALLOW_PERMANENT_DELETE: 'false', ...env },
+    env: { NODE_EXTRA_CA_CERTS: cert, TZ: 'Europe/Paris', DAV_HOST: dav.host, MAIL_EMAIL: user, MAIL_PASSWORD: password, IMAP_HOST: 'localhost', IMAP_PORT: '10993', SMTP_HOST: '127.0.0.1', SMTP_PORT: '13465', ALLOW_SEND: 'false', ALLOW_INVITATIONS: 'false', ALLOW_PERMANENT_DELETE: 'false', ...env },
   }))
   clients.push(client)
   return client
@@ -97,7 +97,7 @@ test('dangerous tools are absent by default', async () => {
 })
 
 test('unfilled optional settings stay disabled', async () => {
-  const client = await start({ ALLOW_SEND: '${user_config.allow_send}', ALLOW_PERMANENT_DELETE: '' })
+  const client = await start({ ALLOW_SEND: '${user_config.allow_send}', ALLOW_INVITATIONS: '${user_config.allow_invitations}', ALLOW_PERMANENT_DELETE: '' })
   assert.equal((await client.listTools()).tools.length, 24)
 })
 
@@ -249,7 +249,7 @@ test('expands repeating events across daylight saving, moved and cancelled occur
   assert.equal((await call(client, 'trash_item', { id, whole_series: true })).title, 'Renamed')
 })
 
-test('never triggers emails to attendees unless sending is allowed', async () => {
+test('never triggers emails to attendees unless invitations are allowed', async () => {
   const meeting = (uid, organizer) => putEvent(uid, ['BEGIN:VEVENT', `UID:${uid}`, 'DTSTAMP:20270101T000000Z', 'DTSTART:20270601T080000Z', 'DTEND:20270601T090000Z', `ORGANIZER:mailto:${organizer}`, `ATTENDEE:mailto:${user}`, 'ATTENDEE;PARTSTAT=ACCEPTED:mailto:bob@example.test', `SUMMARY:${uid}`, 'END:VEVENT'])
   await meeting('mine', user)
   await meeting('theirs', 'bob@example.test')
@@ -261,7 +261,7 @@ test('never triggers emails to attendees unless sending is allowed', async () =>
   assert.equal(dav.writes.length, before)
   await call(quiet, 'create_event', { title: 'Ignored guests', start: '2027-06-02', attendees: ['bob@example.test'] })
   assert.ok(!dav.writes.at(-1).body.includes('bob@'))
-  const allowed = await start({ ALLOW_SEND: 'true' })
+  const allowed = await start({ ALLOW_INVITATIONS: 'true' })
   await call(allowed, 'create_event', { title: 'Invite', start: '2027-06-03T10:00', attendees: ['bob@example.test'] })
   assert.match(dav.writes.at(-1).body, /ORGANIZER:mailto:test@example\.test/)
   assert.match(dav.writes.at(-1).body.replace(/\r\n /g, ''), /ATTENDEE;.*mailto:bob@example\.test/)
@@ -269,7 +269,7 @@ test('never triggers emails to attendees unless sending is allowed', async () =>
 })
 
 test('invites and uninvites people on existing events', async () => {
-  const client = await start({ ALLOW_SEND: 'true' })
+  const client = await start({ ALLOW_INVITATIONS: 'true' })
   const guests = (body) => [...body.replace(/\r\n /g, '').matchAll(/^ATTENDEE.*mailto:(.*)$/gm)].map((match) => match[1].trim())
   const { id } = await call(client, 'create_event', { title: 'Lunch', start: '2027-06-10T12:30', reminder_minutes: 10 })
   assert.ok(!dav.writes.at(-1).body.includes('ORGANIZER'))
@@ -293,6 +293,19 @@ test('invites and uninvites people on existing events', async () => {
   assert.equal(dav.writes.at(-1).url.includes('ignored'), false)
   const tools = (await quiet.listTools()).tools
   assert.ok(!JSON.stringify(tools.filter(({ name }) => name.endsWith('_event')).map(({ inputSchema }) => inputSchema)).includes('attendees'))
+})
+
+test('keeps the invitation and email settings independent', async () => {
+  const inspect = async (env) => {
+    const { tools } = await (await start(env)).listTools()
+    return [tools.some(({ name }) => name === 'send_email'), 'attendees' in tools.find(({ name }) => name === 'create_event').inputSchema.properties]
+  }
+  assert.deepEqual(await inspect({ ALLOW_INVITATIONS: 'true' }), [false, true])
+  assert.deepEqual(await inspect({ ALLOW_SEND: 'true' }), [true, false])
+  const mailOnly = await start({ ALLOW_SEND: 'true' })
+  assert.match((await call(mailOnly, 'trash_item', { id: 'Calendar/mine.ics' })).error, /Allow calendar invitations/)
+  const { env } = JSON.parse(readFileSync(join(dir, 'manifest.json'))).server.mcp_config
+  assert.deepEqual([env.ALLOW_INVITATIONS, env.ALLOW_SEND], ['${user_config.allow_invitations}', '${user_config.allow_send}'])
 })
 
 test('manages tasks', async () => {

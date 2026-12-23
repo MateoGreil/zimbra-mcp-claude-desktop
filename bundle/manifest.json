@@ -22,6 +22,7 @@
         "SMTP_HOST": "${user_config.smtp_host}",
         "DAV_HOST": "${user_config.dav_host}",
         "ALLOW_PERMANENT_DELETE": "${user_config.allow_permanent_delete}",
+        "ALLOW_INVITATIONS": "${user_config.allow_invitations}",
         "ALLOW_SEND": "${user_config.allow_send}"
       }
     }
@@ -61,6 +62,7 @@
     "smtp_host": { "type": "string", "title": "Outgoing server (SMTP)", "description": "Only used if sending is allowed below.", "default": "smtp.mail.ovh.net", "required": false },
     "dav_host": { "type": "string", "title": "Calendar, contacts and notes server", "description": "Leave unchanged for an OVHcloud Zimbra account in Europe. Otherwise, the address of your Zimbra webmail.", "default": "zimbra1.mail.ovh.net", "required": false },
     "allow_permanent_delete": { "type": "boolean", "title": "Allow permanent deletion", "description": "Lets Claude permanently delete emails already in the trash. Irreversible.", "default": false, "required": false },
-    "allow_send": { "type": "boolean", "title": "Allow sending emails and invitations", "description": "Otherwise, Claude prepares drafts for you to send, and cannot invite people or change meetings that have attendees.", "default": false, "required": false }
+    "allow_invitations": { "type": "boolean", "title": "Allow calendar invitations", "description": "Lets Claude invite people to events, and change or delete meetings that have other attendees. Zimbra emails them each time.", "default": false, "required": false },
+    "allow_send": { "type": "boolean", "title": "Allow sending emails", "description": "Otherwise, Claude prepares drafts for you to send from your mail app.", "default": false, "required": false }
   }
 }

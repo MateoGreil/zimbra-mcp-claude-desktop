@@ -16,9 +16,10 @@ Personal project, provided without warranty, not affiliated with Anthropic, Zimb
 | **Contacts** | Search, create, change, trash | |
 | **Notes** | List, read, save, trash text notes | Apple Notes, Outlook notes, OneNote |
 
-Two settings are off by default:
+Three independent settings are off by default:
 
-- **sending emails and invitations.** Zimbra emails attendees by itself when a meeting is created, changed or deleted, so without this setting Claude cannot invite anyone or touch a meeting that has other attendees;
+- **calendar invitations.** Zimbra emails attendees by itself when a meeting is created, changed or deleted, so without this setting Claude cannot invite anyone or touch a meeting that has other attendees;
+- **sending emails.** Without it, Claude prepares drafts;
 - **permanently deleting emails**, from the trash only.
 
 Zimbra has no notes feature of its own. Notes are text files in the `Notes` folder of the Briefcase, visible in the webmail.

@@ -32,7 +32,8 @@ Download the new file and install it the same way. There are no automatic update
 
 - To stay in control, choose **Allow once** rather than "Always allow" when Claude asks to change, move or trash something.
 - Deleted items go to the Zimbra trash and can be recovered from the webmail until it is emptied.
-- By default, Claude cannot invite people or change a meeting that has other attendees, because Zimbra would email them. To let it, turn on **Allow sending emails and invitations** in **Settings → Extensions → Zimbra**, then open a new conversation. Claude can then also send emails, so check the addresses before allowing each action.
+- By default, Claude cannot invite people or change a meeting that has other attendees, because Zimbra would email them. To let it, turn on **Allow calendar invitations** in **Settings → Extensions → Zimbra**, then open a new conversation. Check the addresses before allowing each action.
+- Sending emails is a separate setting, **Allow sending emails**. Without it, Claude only prepares drafts.
 - Notes are stored in your Zimbra Briefcase, in the **Notes** folder. Apple Notes, Outlook notes and OneNote are not reachable.
 - Changes show up in your other apps at their next sync.
 - What Claude reads is sent to Anthropic, like the rest of the conversation.

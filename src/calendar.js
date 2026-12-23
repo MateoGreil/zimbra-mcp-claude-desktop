@@ -89,12 +89,12 @@ function setSchedule(component, start, end) {
 export class Calendar {
   #dav
   #email
-  #allowSend
+  #allowInvitations
 
-  constructor(dav, { email, allowSend }) {
+  constructor(dav, { email, allowInvitations }) {
     this.#dav = dav
     this.#email = email.toLowerCase()
-    this.#allowSend = allowSend
+    this.#allowInvitations = allowInvitations
   }
 
   async #collections(component) {
@@ -230,8 +230,8 @@ export class Calendar {
 
   #requireQuietChange(list) {
     const others = list.flatMap((component) => component.getAllProperties('attendee')).map(address).filter((email) => email !== this.#email)
-    if (others.length && !this.#allowSend) {
-      throw new UserError('This is a meeting with other people: Zimbra would email them about the change. Nothing was changed. Make the change in your calendar app, or turn on "Allow sending emails and invitations" in the extension settings.')
+    if (others.length && !this.#allowInvitations) {
+      throw new UserError('This is a meeting with other people: Zimbra would email them about the change. Nothing was changed. Make the change in your calendar app, or turn on "Allow calendar invitations" in the extension settings.')
     }
   }
 

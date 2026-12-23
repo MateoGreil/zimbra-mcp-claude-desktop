@@ -40,7 +40,7 @@ const moment = z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/).describe('
 const itemId = z.string().min(1).max(1000).describe('Id returned by the matching list or search tool')
 const line = (max) => z.string().max(max).regex(/^[^\r\n]*$/)
 const guests = z.array(z.email()).max(50).optional().describe('Email addresses. Use search_contacts to find them, never guess one')
-const INVITATIONS_OFF = 'Inviting people is turned off: tell the user to turn on "Allow sending emails and invitations" in the extension settings if they ask for it.'
+const INVITATIONS_OFF = 'Inviting people is turned off: tell the user to turn on "Allow calendar invitations" in the extension settings if they ask for it.'
 const event = {
   title: line(500),
   start: moment,
@@ -104,7 +104,7 @@ async function attempt(check) {
 
 register('check_connection', 'Test the connection', 'Checks access to emails, then to calendars, tasks, contacts and notes, and reports what the server supports.', {}, READ, async () => ({
   emails: await attempt(() => mailbox.checkConnection()),
-  calendars_and_tasks: await attempt(async () => ({ lists: await calendar.lists() })),
+  calendars_and_tasks: await attempt(async () => ({ lists: await calendar.lists(), invitations_enabled: config.allowInvitations })),
   contacts: await attempt(async () => ({ address_books: (await dav.collections('addressbook')).map(({ id }) => id) })),
   notes: await attempt(async () => ({ notes: (await notes.list()).length })),
 }))
@@ -138,18 +138,18 @@ register('list_events', 'List events', 'Lists events between two days, both incl
   text: z.string().optional().describe('Text found in the title, location or description'),
   limit: z.number().int().min(1).max(300).default(100),
 }, READ, (input) => calendar.events(input))
-register('create_event', 'Create an event', config.allowSend ? 'Creates an event. With attendees, the server immediately emails them an invitation: show the user the details and the addresses first.' : `Creates an event in the calendar. ${INVITATIONS_OFF}`, {
+register('create_event', 'Create an event', config.allowInvitations ? 'Creates an event. With attendees, the server immediately emails them an invitation: show the user the details and the addresses first.' : `Creates an event in the calendar. ${INVITATIONS_OFF}`, {
   ...event,
   calendar: z.string().optional().describe('Calendar id, the main calendar by default'),
   reminder_minutes: z.number().int().min(0).max(40_320).optional(),
   repeat: z.enum(['daily', 'weekly', 'monthly', 'yearly']).optional(),
   repeat_until: requiredDay.optional().describe('Last possible day of the repetition'),
-  ...(config.allowSend ? { attendees: guests } : {}),
-}, config.allowSend ? { ...CHANGE, openWorldHint: true } : CHANGE, (input) => calendar.createEvent(input))
-register('update_event', 'Change an event', `Changes the given fields of an event and keeps the others. For a repeating event, changes the title, location, description or attendees of the whole series. ${config.allowSend ? 'The server immediately emails added and removed attendees, and all of them when the event changes: show the user the details and the addresses first.' : INVITATIONS_OFF}`, {
+  ...(config.allowInvitations ? { attendees: guests } : {}),
+}, config.allowInvitations ? { ...CHANGE, openWorldHint: true } : CHANGE, (input) => calendar.createEvent(input))
+register('update_event', 'Change an event', `Changes the given fields of an event and keeps the others. For a repeating event, changes the title, location, description or attendees of the whole series. ${config.allowInvitations ? 'The server immediately emails added and removed attendees, and all of them when the event changes: show the user the details and the addresses first.' : INVITATIONS_OFF}`, {
   id: itemId, ...event, title: event.title.optional(), start: moment.optional(),
-  ...(config.allowSend ? { add_attendees: guests, remove_attendees: guests } : {}),
-}, config.allowSend ? { ...DESTROY, openWorldHint: true } : DESTROY, (input) => calendar.updateEvent(input))
+  ...(config.allowInvitations ? { add_attendees: guests, remove_attendees: guests } : {}),
+}, config.allowInvitations ? { ...DESTROY, openWorldHint: true } : DESTROY, (input) => calendar.updateEvent(input))
 register('list_tasks', 'List tasks', 'Lists tasks, soonest due date first.', {
   list: z.string().optional().describe('Task list id, as returned by list_calendars'),
   include_completed: z.boolean().default(false),
